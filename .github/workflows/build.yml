@@ -1,4 +1,3 @@
-
 name: Build ULTRON APK
 
 on:
@@ -42,9 +41,22 @@ jobs:
         run: |
           sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' app/build.gradle.kts
 
-      - name: Build debug APK
+      - name: Build debug APK (retry on Maven rate limits)
         working-directory: ULTRON_Android_Project
-        run: gradle assembleDebug
+        run: |
+          for attempt in 1 2 3 4 5; do
+            echo "Gradle build attempt ${attempt}/5"
+            if gradle --no-daemon --max-workers=2 assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed; retrying in ${delay}s to allow Maven Central rate limits to clear..."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle build failed after 5 attempts."
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
