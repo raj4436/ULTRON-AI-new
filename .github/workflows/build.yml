@@ -35,7 +35,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract Android project
-        run: unzip -q ULTRON_Final_Project_FIXED.zip -d .
+        run: unzip -q ULTRON_UI_BUTTONS_FIXED.zip -d .
 
       - name: Fix Java JVM target
         working-directory: ULTRON_Android_Project
